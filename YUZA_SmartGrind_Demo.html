@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#bfa4ee"><title>YUZA Device Monitor</title>
+<style>
+:root{--navy:#123d59;--teal:#07969c;--teal2:#087d88;--glass:rgba(255,255,255,.35);--ink:#24465c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+body{background:linear-gradient(155deg,#e7e8f5 0%,#b8ddf5 43%,#58b8ed 100%);overflow:hidden}
+.status{height:24px;background:#c8a8f0;color:#fff;font-size:11px;padding:4px 9px;display:flex;justify-content:space-between}
+.app{height:calc(100% - 24px);display:flex;flex-direction:column;max-width:560px;margin:auto;position:relative}
+.top{height:54px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:#173b55;position:relative}
+.top .dots{position:absolute;right:17px;font-size:22px;top:10px}
+.demo{margin:0 14px 9px;background:#fff8;border:1px solid #fff9;border-radius:12px;text-align:center;padding:5px;font-size:10px;letter-spacing:1.2px;font-weight:bold;color:#67558b}
+main{flex:1;overflow:auto;padding:2px 14px 88px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.panel{background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.48);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 4px 14px #2e80a322}
+.panel h3{margin:0 0 12px;font-size:14px;color:#24485e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#ffffff75;border:1px solid #ffffff90;border-radius:13px;padding:12px;min-height:95px}
+.metric .name{font-size:11px;color:#57748a;font-weight:600}.metric .value{font-size:25px;font-weight:700;color:#174a69;margin:8px 0 2px}.metric .unit{font-size:11px;color:#52738b}
+.metric .sub{font-size:10px;color:#638097}
+.statusrow{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding:10px 12px;border-radius:10px;background:#ffffff80;font-size:12px}
+.pill{border-radius:30px;padding:5px 11px;font-size:10px;font-weight:bold;background:#d8f2e8;color:#137653}
+.pill.warn{background:#fff0cb;color:#94620a}.pill.danger{background:#ffd9dc;color:#a32b36}
+.actions{display:flex;gap:8px;margin:10px 0 14px}.btn{border:0;border-radius:9px;background:var(--teal);color:white;padding:11px 12px;font-weight:700;font-size:12px;flex:1;box-shadow:0 3px 7px #087d8833}.btn.alt{background:#ffffff9c;color:#23617b;border:1px solid #fff}
+.section-title{font-size:14px;font-weight:bold;margin:13px 2px 9px}
+.listitem{background:#ffffff80;border:1px solid #fff9;border-radius:11px;padding:11px;margin-bottom:9px;font-size:11px;line-height:1.55}
+.listitem strong{color:#1d5876}.small{font-size:10px;color:#648096}
+.chartbox{height:190px;background:#ffffff88;border-radius:12px;padding:8px;margin-bottom:13px}
+.chartbox h4{font-size:12px;margin:2px 3px 6px}.chartbox canvas{width:100%;height:145px}
+.bottom{position:absolute;bottom:9px;left:14px;right:14px;height:54px;border-radius:30px;background:linear-gradient(90deg,#154b69,#173b54);display:flex;justify-content:space-around;align-items:center;box-shadow:0 5px 15px #153d5666}
+.nav{border:0;background:transparent;color:#c4dce9;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px}
+.nav .ico{font-size:18px;line-height:18px}.nav.active{color:#62d4ed;font-weight:bold}
+.hidden{display:none!important}
+.fab{position:fixed;right:max(24px,calc((100vw - 560px)/2 + 24px));bottom:79px;width:44px;height:44px;border:0;border-radius:50%;background:#a18ce9;color:white;font-size:20px;box-shadow:0 4px 12px #5741a355}
+.chat{position:absolute;right:14px;bottom:140px;width:min(310px,calc(100% - 28px));height:360px;background:#f2f8fc;border-radius:18px;box-shadow:0 8px 30px #244c6b66;z-index:5;display:flex;flex-direction:column;overflow:hidden}
+.chathead{background:#1c617c;color:white;padding:13px;font-weight:bold;font-size:13px}.messages{padding:12px;flex:1;overflow:auto;font-size:12px}.bubble{padding:9px 11px;border-radius:12px;background:#d5e3ec;margin:7px 0;max-width:88%}.bubble.user{background:#c9d7ff;margin-left:auto}.chatinput{display:flex;padding:8px;gap:5px}.chatinput input{flex:1;border:1px solid #b6cedc;border-radius:20px;padding:9px;font-size:12px}.chatinput button{border:0;border-radius:20px;background:#078f9a;color:white;padding:0 14px}
+.scenarios{display:flex;gap:6px;flex-wrap:wrap}.scenario{border:1px solid #fff;background:#ffffff8a;color:#2b617b;border-radius:20px;padding:7px 10px;font-size:10px}.scenario.active{background:#087f91;color:#fff}
+.about{text-align:center;padding:20px 12px}.logo{width:70px;height:70px;border-radius:50%;background:#087ed0;color:#fff;font-size:22px;font-weight:bold;display:grid;place-items:center;margin:10px auto 16px}
+.footer{font-size:10px;color:#55768b;line-height:1.7;margin-top:12px}
+@media(min-width:500px){main{padding-left:22px;padding-right:22px}.top{height:60px}}
+</style></head>
+<body>
+<div class="status"><span>3:21 ◉ ▴</span><span>● ●  ▰  82%</span></div>
+<div class="app">
+<header class="top">YUZA Device Monitor <span class="dots">⋮</span></header>
+<div class="demo">DEMO MODE · SIMULATED SENSOR DATA</div>
+<main id="main">
+<section id="home">
+<div class="panel"><h3>Current Status of the Device</h3>
+<div class="grid">
+<div class="metric"><div class="name">◉ SPEED</div><div class="value" id="rpm">1200</div><div class="unit">RPM</div><div class="sub">Hall Effect · A3144</div></div>
+<div class="metric"><div class="name">♨ TEMPERATURE</div><div class="value" id="temp">45.0</div><div class="unit">°C</div><div class="sub">DS18B20</div></div>
+<div class="metric"><div class="name">ϟ CURRENT</div><div class="value" id="current">0.8</div><div class="unit">A</div><div class="sub">ACS712</div></div>
+<div class="metric"><div class="name">〰 VIBRATION</div><div class="value" id="vibration">1.2</div><div class="unit">Level</div><div class="sub">SW-420</div></div>
+</div>
+<div class="statusrow"><span>System Health</span><span class="pill" id="health">SAFE</span></div>
+<div class="statusrow"><span>AI Analysis</span><strong id="analysis">Normal operating condition</strong></div>
+</div>
+<div class="panel"><h3>Simulation Scenario</h3><div class="scenarios">
+<button class="scenario active" data-mode="normal">Normal</button><button class="scenario" data-mode="overload">Overload</button><button class="scenario" data-mode="dry">Dry Run</button><button class="scenario" data-mode="hot">Overheating</button><button class="scenario" data-mode="random">Auto Demo</button>
+</div><div class="small" style="margin-top:9px">Values update automatically. Select a scenario to demonstrate the corresponding sensor pattern.</div></div>
+<div class="panel"><h3>System Alerts</h3><div id="alertText" class="listitem">✓ All monitored parameters are within the normal operating range.</div><div class="actions"><button class="btn" onclick="showPage('history')">VIEW HISTORY</button><button class="btn alt" onclick="showPage('graphs')">VIEW GRAPHS</button></div></div>
+</section>
+<section id="history" class="hidden"><div class="panel"><h3>Past 30 Readings</h3><div id="historyList"></div></div><button class="btn" onclick="clearHistory()">CLEAR DEMO HISTORY</button></section>
+<section id="graphs" class="hidden"><div class="panel"><h3>Live Sensor Graphs</h3><div class="chartbox"><h4>RPM Graph</h4><canvas id="rpmChart"></canvas></div><div class="chartbox"><h4>Temperature Graph</h4><canvas id="tempChart"></canvas></div><div class="chartbox"><h4>Current Graph</h4><canvas id="currentChart"></canvas></div><div class="chartbox"><h4>Vibration Graph</h4><canvas id="vibChart"></canvas></div></div></section>
+<section id="unsafe" class="hidden"><div class="panel"><h3>Unsafe Records</h3><div id="unsafeList"></div><button class="btn alt" onclick="clearUnsafe()">CLEAR DEMO RECORDS</button></div></section>
+<section id="maintenance" class="hidden"><div class="panel"><h3>Maintenance Required</h3><div id="maintText" class="listitem">No maintenance condition is currently detected.</div><button class="btn" onclick="showPage('home')">BACK TO MONITOR</button></div></section>
+<section id="about" class="hidden"><div class="panel about"><div class="logo">YUZA</div><h2>YUZA Predictive</h2><p>Smart Monitor for Kitchen Grinders</p><div class="listitem" style="text-align:left"><strong>Predictive Maintenance Monitoring System</strong><br>1. Real-time Monitoring<br>2. Predictive Alerts<br>3. AI-based Analysis<br>4. Enhanced Reliability</div><div class="footer">Version 1.1 · Demo Simulation Build<br>Project: YUZA SmartGrind Guardian<br>Researcher: Mohd Janisar · 24CO1008<br>M.Tech Computer Engineering<br>Ramrao Adik Institute of Technology<br>D. Y. Patil Deemed to be University</div></div></section>
+</main>
+<div class="bottom">
+<button class="nav active" data-page="home"><span class="ico">⌂</span>Home</button>
+<button class="nav" data-page="history"><span class="ico">◷</span>History</button>
+<button class="nav" data-page="graphs"><span class="ico">⌁</span>Graphs</button>
+<button class="nav" data-page="about"><span class="ico">▣</span>About</button>
+</div>
+<button class="fab" id="chatFab">✦</button>
+<div class="chat hidden" id="chat"><div class="chathead">YUZA AI Assistant <span style="float:right" onclick="toggleChat()">✕</span></div><div class="messages" id="messages"><div class="bubble">Hi! I'm your YUZA assistant. Ask me about the grinder's current status.</div></div><div class="chatinput"><input id="chatText" placeholder="Ask something…"><button onclick="sendChat()">➤</button></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='normal', data=[], history=[], unsafe=[], tick=0;
+const specs={
+ normal:{rpm:15000,temp:45,current:.8,vib:1.2},
+ overload:{rpm:6200,temp:70,current:4.4,vib:4.3},
+ dry:{rpm:17500,temp:40,current:.3,vib:1.1},
+ hot:{rpm:11800,temp:82,current:1.1,vib:1.8}
+};
+function rand(a,b){return a+Math.random()*(b-a)}
+function classify(v){
+ if(v.temp>=80)return {name:'OVERHEATING',kind:'danger',msg:'Temperature exceeded 80°C. Thermal warning and simulated cutoff recommended.'};
+ if(v.current>4 && v.rpm<9000)return {name:'OVERLOAD',kind:'danger',msg:'High current combined with low RPM indicates overload. Simulated relay cutoff.'};
+ if(v.current<.5 && v.rpm>16000)return {name:'DRY RUN',kind:'warn',msg:'Low current with high RPM indicates an empty-jar / dry-run condition.'};
+ if(v.vib>3.5)return {name:'HIGH VIBRATION',kind:'warn',msg:'Abnormal vibration detected. Inspect mechanical balance.'};
+ return {name:'SAFE',kind:'safe',msg:'All monitored parameters are within the normal operating range.'}
+}
+function sample(){
+ let base=mode==='random'?['normal','overload','dry','hot'][Math.floor(tick/12)%4]:mode;
+ let s=specs[base], v={rpm:Math.round(s.rpm+rand(-s.rpm*.035,s.rpm*.035)),temp:+(s.temp+rand(-1.1,1.1)).toFixed(1),current:+Math.max(0,s.current+rand(-Math.max(.08,s.current*.04),Math.max(.08,s.current*.04))).toFixed(2),vib:+Math.max(.1,s.vib+rand(-.25,.25)).toFixed(1)};
+ tick++; return v;
+}
+function update(){
+ const v=sample(), status=classify(v);
+ $('rpm').textContent=v.rpm.toLocaleString('en-IN');$('temp').textContent=v.temp.toFixed(1);$('current').textContent=v.current.toFixed(2);$('vibration').textContent=v.vib.toFixed(1);
+ const h=$('health');h.textContent=status.name;h.className='pill '+(status.kind==='safe'?'':status.kind);
+ $('analysis').textContent=status.name==='SAFE'?'Normal operating condition':status.name+' detected';
+ $('alertText').textContent=(status.kind==='safe'?'✓ ':'⚠ ')+status.msg;
+ $('maintText').textContent=status.kind==='danger'?'Maintenance required: '+status.msg:'No immediate maintenance condition is currently detected. Continue monitoring.';
+ const rec={time:new Date().toLocaleTimeString(),...v,...status};data.push(rec);if(data.length>30)data.shift();
+ if(status.kind!=='safe' && (unsafe.length===0 || unsafe[unsafe.length-1].name!==status.name || tick%4===0)){unsafe.unshift(rec);if(unsafe.length>20)unsafe.pop()}
+ history.unshift(rec);if(history.length>30)history.pop();
+ renderHistory();renderUnsafe();drawCharts();
+}
+function renderHistory(){ $('historyList').innerHTML=history.slice(0,15).map(x=>`<div class="listitem"><strong>${x.time}</strong><br>RPM: ${x.rpm} &nbsp; Temp: ${x.temp.toFixed(1)}°C<br>Current: ${x.current.toFixed(2)}A &nbsp; Vibration: ${x.vib.toFixed(1)}<br><b style="color:${x.kind==='safe'?'#16825d':'#b43d42'}">Status: ${x.name}</b></div>`).join('')||'<p class="small">No readings yet.</p>'}
+function renderUnsafe(){$('unsafeList').innerHTML=unsafe.map(x=>`<div class="listitem"><strong>${x.time} · ${x.name}</strong><br>RPM ${x.rpm} | ${x.temp}°C | ${x.current}A | Vibration ${x.vib}</div>`).join('')||'<p class="small">No unsafe demo records.</p>'}
+function clearHistory(){history=[];renderHistory()}
+function clearUnsafe(){unsafe=[];renderUnsafe()}
+function showPage(p){['home','history','graphs','about','unsafe','maintenance'].forEach(x=>$(x).classList.toggle('hidden',x!==p));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('main').scrollTop=0; if(p==='graphs')drawCharts()}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('.scenario').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.scenario').forEach(x=>x.classList.toggle('active',x===b));tick=0;});
+function drawOne(id,key,color,max){const c=$(id),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#ffffff';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(5,i*h/4);ctx.lineTo(w-5,i*h/4);ctx.stroke()}let arr=data.slice(-25);if(arr.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();arr.forEach((v,i)=>{let x=6+i*(w-12)/(arr.length-1),y=h-8-(Math.min(max,v[key])/max)*(h-18);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.fillStyle='#41667e';ctx.font='9px Arial';ctx.fillText(String(max),5,10);ctx.fillText('0',5,h-2)}
+function drawCharts(){drawOne('rpmChart','rpm','#0bb6d0',20000);drawOne('tempChart','temp','#19a95b',100);drawOne('currentChart','current','#e2b51b',6);drawOne('vibChart','vib','#243eac',6)}
+function toggleChat(){$('chat').classList.toggle('hidden')}
+$('chatFab').onclick=toggleChat;
+function sendChat(){let q=$('chatText').value.trim();if(!q)return;const m=$('messages');m.innerHTML+=`<div class="bubble user">${q.replace(/[<>]/g,'')}</div>`;let answer='The live demo values are simulated. The system combines temperature, current, RPM and vibration to classify operating conditions.';if(/safe|status|condition/i.test(q))answer='Current status: '+$('health').textContent+'. '+$('analysis').textContent+'.';else if(/overload/i.test(q))answer='Overload is indicated by high current together with reduced RPM. The dissertation describes buzzer activation and relay cutoff for protection.';else if(/dry/i.test(q))answer='Dry run is indicated by low current and high RPM. The system generates a warning without relay cutoff.';else if(/temperature|hot|heat/i.test(q))answer='The overheating threshold described in the dissertation is 80°C. Above it, an alert and relay cutoff are triggered.';m.innerHTML+=`<div class="bubble">${answer}</div>`;$('chatText').value='';m.scrollTop=m.scrollHeight}
+$('chatText').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+window.addEventListener('resize',drawCharts);
+update();setInterval(update,1800);
+</script></body></html>
